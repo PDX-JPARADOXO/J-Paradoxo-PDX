@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adicionar PDX — J PARADOXO</title>
+</head>
+<body>
+
+<div style="text-align: center; margin: 20px 0; font-family: sans-serif;">
+  <img
+    id="pdx-logo"
+    src="imagens/logo.png"
+    alt="J PARADOXO (PDX)"
+    style="width: 110px; height: 110px; display: block; margin: 0 auto 14px auto;"
+  />
+
+  <button
+    type="button"
+    onclick="adicionarPDX()"
+    style="padding: 12px 24px; font-size: 16px; font-weight: bold;
+           background-color: #d4af37; color: #000; border: none;
+           border-radius: 8px; cursor: pointer;"
+  >
+    Adicionar PDX na Carteira
+  </button>
+</div>
+
+<script>
+const logoUrl = new URL("imagens/logo.png", window.location.href).href;
+document.getElementById("pdx-logo").src = logoUrl;
+
+async function adicionarPDX() {
+  const provider = window.ethereum;
+
+  if (!provider || typeof provider.request !== "function") {
+    alert("Por favor, abra esta página pelo navegador da sua carteira Web3.");
+    return;
+  }
+
+  const chainId = "0x38"; // BNB Smart Chain — 56 em decimal
+
+  const bnbMainnet = {
+    chainId,
+    chainName: "BNB Smart Chain",
+    nativeCurrency: {
+      name: "BNB",
+      symbol: "BNB",
+      decimals: 18
+    },
+    rpcUrls: ["https://bsc-dataseed.binance.org/"],
+    blockExplorerUrls: ["https://bscscan.com/"]
+  };
+
+  try {
+    await provider.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId }]
+    });
+  } catch (switchError) {
+    const errorCode = switchError?.code || switchError?.data?.originalError?.code;
+
+    if (errorCode === 4902) {
+      try {
+        await provider.request({
+          method: "wallet_addEthereumChain",
+          params: [bnbMainnet]
+        });
+
+        const currentChain = await provider.request({ method: "eth_chainId" });
+        if (currentChain !== chainId) {
+          await provider.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId }]
+          });
+        }
+      } catch (addError) {
+        const addErrorCode = addError?.code || addError?.data?.originalError?.code;
+        if (addErrorCode === 4001) {
+          alert("Você cancelou a adição da rede BNB Smart Chain.");
+        } else {
+          alert("Não foi possível adicionar a rede BNB Smart Chain.");
+          console.error("Erro ao adicionar rede:", addError);
+        }
+        return;
+      }
+    } else if (errorCode === 4001) {
+      alert("Você cancelou a troca para a rede BNB Smart Chain.");
+      return;
+    } else {
+      alert("Não foi possível selecionar a rede BNB Smart Chain.");
+      console.error("Erro ao trocar de rede:", switchError);
+      return;
+    }
+  }
+
+  try {
+    const resultado = await provider.request({
+      method: "wallet_watchAsset",
+      params: {
+        type: "ERC20",
+        options: {
+          address: "0x3ed8c465C903D810ff838C07D81C0576d4ae0AF8",
+          symbol: "PDX",
+          decimals: 6,
+          image: logoUrl
+        }
+      }
+    });
+
+    if (resultado) {
+      alert("✅ PDX J PARADOXO adicionado à carteira.");
+    } else {
+      alert("ℹ️ A operação foi cancelada ou não foi concluída.");
+    }
+  } catch (error) {
+    const errCode = error?.code || error?.data?.originalError?.code;
+    if (errCode === 4001) {
+      alert("ℹ️ Você cancelou a operação na carteira.");
+    } else {
+      alert("❌ Não foi possível adicionar o token PDX.");
+      console.error("Erro ao adicionar o token:", error);
+    }
+  }
+}
+</script>
+
+</body>
+</html>
