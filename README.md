@@ -17,7 +17,7 @@ J PARADOXO (PDX) é um token lançado na Rede BNB. Construído com base nos prin
 
 🔗 Links Úteis
 * 🌐 Página Oficial — Botão para adicionar o PDX diretamente na carteira: (🔘) https://pdx-jparadoxo.github.io/J-Paradoxo-PDX/
-* 📂 Repositório Oficial: https://github.com/PDX-JPARADOXO/J-Paradoxo_PDX
+* 📂 Repositório Oficial: https://github.com/PDX-JPARADOXO/J-Paradoxo-PDX
 * 📄 Contrato (BscScan): 0x3ed8c465C903D810ff838C07D81C0576d4ae0AF8
 * 🌐 Rede: BNB Chain (BEP-20)
 
